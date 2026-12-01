@@ -1,0 +1,20 @@
+name: Dependabot auto-merge
+on: pull_request
+
+permissions: {}
+
+jobs:
+  auto-merge:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    steps:
+      # --auto queues the squash merge; GitHub completes it once main's required
+      # checks (Quality gates, Tests (Python 3.12/3.13), Verify actions lockfile) pass. Needs "Allow auto-merge" plus branch protection with
+      # those checks (ryancheley/infra: github/branch_protections.tf).
+      - run: gh pr merge --auto --squash "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
